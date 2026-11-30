@@ -1,5 +1,4 @@
 """Synthetic project_state checks for scripts/validate_state.py; no specialist code is executed."""
-import copy
 import importlib.util
 import io
 import json
@@ -100,11 +99,19 @@ class StateValidatorTests(unittest.TestCase):
         state = base_state()
         state["active_tracks"][0].update(stage="nowhere", status="paused")
         del state["active_tracks"][0]["owner"]
-        state["artifact_versions"][0] = {"artifact_id": "A1"}
+        state["artifact_versions"] = [
+            {"artifact_id": "no-version", "source_artifacts": []},
+            {"artifact_id": "no-source", "version": "v1"},
+        ]
         state.update(workflow_status="closed", blockers=["open item"], workflow_type="other")
-        self.assertEqual(rules(self.check(state, ["launch"])), [
+        violations = self.check(state, ["launch"])
+        self.assertEqual(rules(violations), [
             "artifact_without_source_or_version", "invalid_track_stage", "invalid_track_status", "missing_owner",
             "terminal_state_with_open_blockers", "unknown_action", "workflow_type_mismatch"])
+        self.assertIn("VIOLATION [artifact_without_source_or_version] artifact no-version has no version", violations)
+        self.assertIn(
+            "VIOLATION [artifact_without_source_or_version] artifact no-source has no source_artifacts list", violations,
+        )
 
     def test_cli_exit_codes_with_json(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -123,12 +130,22 @@ class BundledExampleTests(unittest.TestCase):
     def load(self, name):
         return yaml.safe_load((ROOT / name).read_text(encoding="utf-8"))
 
-    def test_example_state_is_consistent_with_default_adapter(self):
+    def test_bundled_workflow_accepts_the_example_and_checks_its_gates(self):
         state = state_check.extract_state(self.load("references/full-workflow-variables.yaml"))
         workflow = self.load("references/completetech-services-workflow.yaml")
         self.assertEqual(state_check.validate_state(state, workflow)[0], [])
-        blocked = state_check.validate_state(state, workflow, ["external_send", "issue_invoice", "production_launch"])[0]
-        self.assertEqual(len(blocked), 3)
+        actions = ["external_send", "issue_invoice", "production_launch"]
+        blocked = state_check.validate_state(state, workflow, actions)[0]
+        self.assertEqual(len(blocked), len(actions))
+        self.assertEqual(rules(blocked), ["external_action_without_approval_evidence"])
+        for action in actions:
+            self.assertTrue(any(f"] {action} requires " in violation for violation in blocked), action)
+
+        state["state_transitions"].append({"from": "delivery", "to": "security_review", "when": "risk"})
+        state["approvals"]["public_proof"]["approved_at"] = "TBD"
+        del state["approvals"]["billing"]
+        self.assertEqual(rules(state_check.validate_state(state, workflow)[0]),
+                         ["approval_without_attribution", "invalid_transition", "missing_approval_record"])
 
     def test_every_gate_and_gated_action_resolves(self):
         for name in ("references/completetech-services-workflow.yaml", "references/hiring-pipeline-workflow.yaml"):
@@ -143,16 +160,6 @@ class BundledExampleTests(unittest.TestCase):
         block = re.search(r"## Canonical Workflow Variables\s+```yaml\n(.*?)```", text, re.S)
         assert block
         self.assertEqual(yaml.safe_load(block.group(1)), self.load("references/full-workflow-variables.yaml"))
-
-    def test_mutated_example_is_rejected(self):
-        state = state_check.extract_state(self.load("references/full-workflow-variables.yaml"))
-        workflow = self.load("references/completetech-services-workflow.yaml")
-        bad = copy.deepcopy(state)
-        bad["state_transitions"].append({"from": "delivery", "to": "security_review", "when": "risk"})
-        bad["approvals"]["public_proof"]["approved_at"] = "TBD"
-        del bad["approvals"]["billing"]
-        self.assertEqual(rules(state_check.validate_state(bad, workflow)[0]),
-                         ["approval_without_attribution", "invalid_transition", "missing_approval_record"])
 
 
 if __name__ == "__main__":
