@@ -1,5 +1,6 @@
 # ClawHub accepts text-based skill bundles. Keep generated/binary assets in GitHub only.
 *.png
+assets/examples/example.webp
 *.jpg
 *.jpeg
 *.gif
