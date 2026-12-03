@@ -108,7 +108,7 @@ Load the skill when work spans multiple stages, owners, adapters, approvals, or 
 
 ## Example
 
-![Engagement Orchestration Overview preview](assets/examples/example.webp)
+![Engagement Orchestration Overview preview](assets/examples/example.png)
 
 Full-document **branded PDF** rendered from the generated artifact: [example.pdf](assets/examples/example.pdf). Markdown source: [example.md](assets/examples/example.md).
 
