@@ -1,4 +1,4 @@
-**CompleteTech LLC Skills** · [Start here](ONBOARDING.md) · [Agent instructions](SKILL.md) · [Skill library](https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill/blob/main/references/skill-family.md) · [Contributing](CONTRIBUTING.md)
+**CompleteTech LLC Skills** · [Start here](ONBOARDING.md) · [Agent instructions](SKILL.md) · [Skill library](https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill/blob/main/references/skill-family.md) · [Contributing](CONTRIBUTING.md)
 
 # Agentic Services Orchestrator Skill
 
@@ -19,11 +19,11 @@ Part of the CompleteTech LLC agentic services skill library. This skill coordina
 
 - Skill key: `agentic-services-orchestrator-skill`
 - Version-ready metadata: `1.1.0`
-- Homepage: https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill
-- README: https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill#readme
+- Homepage: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill
+- README: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill#readme
 - Runtime binaries: `python3`
 - Python packages: `reportlab==4.5.1`, `pyyaml==6.0.3` (optional PNG preview: `pypdfium2==5.8.0`, `pillow==12.2.0`)
-- Intended registry/discovery tags: `latest`, `complete-tech`, `codex-skill`, `agentic-development`, `agentic-workflows`, `orchestration`, `skill-routing`, `lifecycle`, `pdf`, `pdf-generator`
+- Intended registry/discovery tags: `latest`, `completetech`, `codex-skill`, `agentic-development`, `agentic-workflows`, `orchestration`, `skill-routing`, `lifecycle`, `pdf`, `pdf-generator`
 - License: repository code, templates, and documentation use MIT; prepared for ClawHub publishing, publication is a separate, approved step (see `CLAW_HUB_PUBLISHING.md`).
 - Brand assets: CompleteTech LLC names, logos, seals, and brand assets are reserved; see `BRAND_ASSETS.md`.
 
@@ -81,6 +81,11 @@ flowchart LR
 - `references/hiring-pipeline-workflow.yaml` - small non-services adapter example.
 - `references/orchestration-architecture.md` - universal architecture, adapter model, responsibility matrix, and examples.
 - `references/skill-layout-standardization.md` - cross-skill repository shell audit and intentional differences.
+- `references/skill-family.md` - family guide: which specialist repository owns each responsibility.
+- `references/skill-library.json` - machine-readable catalog of the family's member repositories.
+- `references/full-workflow-variables.md` and `references/full-workflow-variables.yaml` - canonical variable set passed between skills across the full workflow.
+- `references/alignment-pass2.md` - notes from the second cross-skill alignment pass.
+- `scripts/skill_library.py` - lists, plans installation of, or audits local CompleteTech skills from the catalog (`list`, `plan`, `audit`); it never clones or executes them.
 - `scripts/render_pdf.py` - branded CompleteTech PDF generator (Markdown -> PDF + optional PNG preview).
 - `requirements.txt` - Python dependencies for branded PDF rendering.
 
@@ -127,3 +132,21 @@ This skill is local-only. It does not include outbound network helpers, callback
 ## License
 
 Code, templates, and documentation are licensed under the MIT License. CompleteTech LLC names, logos, seals, and brand assets are reserved and are not licensed for reuse except to identify this project. See `LICENSE` and `BRAND_ASSETS.md`.
+
+<!-- showcase:credit:start -->
+<!-- generated-by: github-showcase-skill v=1.0.0 std=ct-std-v1 -->
+<p align="center"><sub>README styled with <a href="https://github.com/CompleteTech-Skills/github-showcase-skill">github-showcase-skill</a> by CompleteTech LLC · <a href="https://github.com/CompleteTech-Skills/github-showcase-skill#quick-start">Get the skill</a></sub></p>
+<!-- showcase:credit:end -->
+
+<!-- showcase:footer:start -->
+<p align="center">
+  <a href="https://www.complete.tech">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo-dark.png">
+      <img src="https://raw.githubusercontent.com/CompleteTech-Skills/github-showcase-skill/main/assets/brand/logo.png" alt="CompleteTech LLC" width="200">
+    </picture>
+  </a>
+  <br>
+  Built by <a href="https://www.complete.tech">CompleteTech LLC</a> · Innovation at Every Integration
+</p>
+<!-- showcase:footer:end -->
