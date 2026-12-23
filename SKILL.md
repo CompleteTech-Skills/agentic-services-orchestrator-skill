@@ -311,12 +311,12 @@ Deliver orchestration artifacts as branded CompleteTech LLC **PDF** documents. F
 pip install -r requirements.txt
 python3 scripts/render_pdf.py \
   --markdown artifact.md --out artifact.pdf --png artifact.png \
-  --logo assets/logo.png \
+  --bundled-logo \
   --title "Engagement Orchestration Overview" --doc-type "SERVICES ORCHESTRATION" \
   --subtitle "Prepared for <b>Client Name</b>" \
   --meta "DOCUMENT NO.=ORCH-2026-001" --meta "DATE=2026-05-24"
 ```
 
-Text-only installations omit the logo. Pass an approved local file to `--logo` for branded output or omit the flag for a preview.
+Text-only installations omit the logo. Replace `--bundled-logo` with `--logo PATH` to use approved local artwork, or omit both options for a preview.
 
 `scripts/render_pdf.py` applies the shared CompleteTech branding (logo, cover page, letterhead band, watermark, footer) and supports a Markdown subset: `#`/`##`/`###` headings, paragraphs, `-` bullet lists, tables, `>` callouts, `**bold**`, and `[PAGE_BREAK]`. It requires `reportlab==4.5.1`; the optional `--png` preview montage requires `pypdfium2==5.8.0` and `pillow==13.0.0`. See `assets/examples/` for a rendered example.
