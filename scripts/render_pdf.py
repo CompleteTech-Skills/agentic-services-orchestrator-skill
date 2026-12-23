@@ -51,7 +51,7 @@ BRAND = {
     "zebra": "#F8FAFC",
     "brand_name": "CompleteTech",
     "brand_tagline": "Innovation at Every Integration",
-    "contact": "complete.tech  ·  Timothy.Gregg@complete.tech",
+    "contact": "complete.tech  ·  contact@example.com",
 }
 
 

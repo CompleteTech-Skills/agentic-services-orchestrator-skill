@@ -18,7 +18,7 @@ metadata:
       - kind: uv
         package: pypdfium2==5.8.0
       - kind: uv
-        package: pillow==12.2.0
+        package: pillow==13.0.0
 ---
 
 # Agentic Services Orchestrator Skill
@@ -35,7 +35,7 @@ This skill owns workflow definition loading, routing policy, project state, even
 
 ## Runtime Permissions
 
-This skill is a local workflow-orchestration and document-rendering workflow. It reads bundled workflow definitions, schemas, references, examples, Mermaid sources, `assets/logo.png`, and user-provided project-state/workflow facts. It writes only user-selected PDF/PNG/Markdown artifact paths when `scripts/render_pdf.py` is explicitly run. `scripts/validate_state.py` only reads a project_state file and a workflow definition and prints violations.
+This skill is a local workflow-orchestration and document-rendering workflow. It reads bundled workflow definitions, schemas, references, examples, Mermaid sources, brand image assets, and user-provided project-state/workflow facts. It writes only user-selected PDF/PNG/Markdown artifact paths when `scripts/render_pdf.py` is explicitly run. `scripts/validate_state.py` only reads a project_state file and a workflow definition and prints violations.
 
 It does not send emails, call external workflow systems, call Mautic or other CRMs, contact certificate services, require credential access, create persistence, escalate privileges, perform destructive file operations, or run background services.
 
@@ -311,10 +311,9 @@ Artifacts from this skill are delivered as branded CompleteTech LLC **PDF** docu
 pip install -r requirements.txt
 python3 scripts/render_pdf.py \
   --markdown artifact.md --out artifact.pdf --png artifact.png \
-  --logo assets/logo.png \
   --title "Engagement Orchestration Overview" --doc-type "SERVICES ORCHESTRATION" \
   --subtitle "Prepared for <b>Client Name</b>" \
   --meta "DOCUMENT NO.=ORCH-2026-001" --meta "DATE=2026-05-24"
 ```
 
-`scripts/render_pdf.py` applies the shared CompleteTech branding (logo, cover page, letterhead band, watermark, footer) and supports a Markdown subset: `#`/`##`/`###` headings, paragraphs, `-` bullet lists, tables, `>` callouts, `**bold**`, and `[PAGE_BREAK]`. It requires `reportlab==4.5.1`; the optional `--png` preview montage requires `pypdfium2==5.8.0` and `pillow==12.2.0`. See `assets/examples/` for a rendered example.
+`scripts/render_pdf.py` applies the shared CompleteTech branding (logo, cover page, letterhead band, watermark, footer) and supports a Markdown subset: `#`/`##`/`###` headings, paragraphs, `-` bullet lists, tables, `>` callouts, `**bold**`, and `[PAGE_BREAK]`. It requires `reportlab==4.5.1`; the optional `--png` preview montage requires `pypdfium2==5.8.0` and `pillow==13.0.0`. See `assets/examples/` for a rendered example.

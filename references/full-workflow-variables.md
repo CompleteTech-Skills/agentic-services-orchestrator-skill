@@ -263,7 +263,7 @@ workflow_generation:
       state: FL
       postal_code: "33702"
       country: United States
-    email: info@completetech.com
+    email: contact@example.com
     phone: TBD
     website: https://completetech.ai
     signatory_name: Timothy Gregg
@@ -571,7 +571,7 @@ workflow_generation:
     recipient_name: Jordan Lee
     recipient_email: jordan.lee@northwind.example
     sender_name: Timothy Gregg
-    sender_email: info@completetech.com
+    sender_email: contact@example.com
     subject: Support triage pilot scope for review
     call_to_action: confirm whether the approval gate matches your process
     tone: direct, practical, low-hype
