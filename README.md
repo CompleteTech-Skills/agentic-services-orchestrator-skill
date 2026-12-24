@@ -4,8 +4,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-    <img src="assets/logo.png" alt="CompleteTech LLC logo" width="260">
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/CompleteTech-Skills/agentic-services-orchestrator-skill/49a9af65fc70be8bbd607d6a55d7de7cc605c11f/assets/logo-dark.png">
+    <img src="https://raw.githubusercontent.com/CompleteTech-Skills/agentic-services-orchestrator-skill/49a9af65fc70be8bbd607d6a55d7de7cc605c11f/assets/logo.png" alt="CompleteTech LLC logo" width="260">
   </picture>
 </p>
 
@@ -22,7 +22,7 @@ Part of the CompleteTech LLC agentic services skill library. This skill coordina
 - Homepage: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill
 - README: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill#readme
 - Runtime binaries: `python3`
-- Python packages: `reportlab==4.5.1`, `pyyaml==6.0.3` (optional PNG preview: `pypdfium2==5.8.0`, `pillow==12.2.0`)
+- Python packages: `reportlab==4.5.1`, `pyyaml==6.0.3` (optional PNG preview: `pypdfium2==5.8.0`, `pillow==13.0.0`)
 - Intended registry/discovery tags: `latest`, `completetech`, `codex-skill`, `agentic-development`, `agentic-workflows`, `orchestration`, `skill-routing`, `lifecycle`, `pdf`, `pdf-generator`
 - License: repository code, templates, and documentation use MIT; prepared for ClawHub publishing, publication is a separate, approved step (see `CLAW_HUB_PUBLISHING.md`).
 - Brand assets: CompleteTech LLC names, logos, seals, and brand assets are reserved; see `BRAND_ASSETS.md`.
@@ -95,9 +95,9 @@ Load the skill when work spans multiple stages, owners, adapters, approvals, or 
 
 ## Example
 
-![Engagement Orchestration Overview preview](assets/examples/example.png)
+![Engagement Orchestration Overview preview](https://raw.githubusercontent.com/CompleteTech-Skills/agentic-services-orchestrator-skill/49a9af65fc70be8bbd607d6a55d7de7cc605c11f/assets/examples/example.png)
 
-Full-document **branded PDF** rendered from the generated artifact: [example.pdf](assets/examples/example.pdf). Markdown source: [example.md](assets/examples/example.md).
+Read the [Markdown source](assets/examples/example.md) or open the [branded PDF on GitHub](https://raw.githubusercontent.com/CompleteTech-Skills/agentic-services-orchestrator-skill/49a9af65fc70be8bbd607d6a55d7de7cc605c11f/assets/examples/example.pdf). The text-only ClawHub bundle includes the source. A full checkout also includes the PDF and PNG under `assets/examples/` for offline viewing.
 
 **Orchestration overview: one engagement routed across the full skill library**
 
@@ -105,15 +105,17 @@ Full-document **branded PDF** rendered from the generated artifact: [example.pdf
 - Worked `project_state` handoff for the Northwind support-triage pilot.
 - Routing logic, sequencing, and boundary reminders in one branded overview.
 
-Generate the branded PDF (artifacts are delivered as PDFs, not raw Markdown):
+Generate a branded PDF and a PNG preview in `output/` from a full checkout. Choose fresh filenames to keep earlier renders.
 
 ```bash
 pip install -r requirements.txt
 python3 scripts/render_pdf.py --markdown assets/examples/example.md \
-  --out assets/examples/example.pdf --png assets/examples/example.png \
-  --logo assets/logo.png --title "Engagement Orchestration Overview" \
+  --out output/example.pdf --png output/example.png \
+  --bundled-logo --title "Engagement Orchestration Overview" \
   --doc-type "SERVICES ORCHESTRATION" --subtitle "Worked example: <b>Northwind Trading Co.</b> pilot" --meta "DOCUMENT=ORCH-2026-001" --meta "DATE=2026-05-24" --meta "ENGAGEMENT=Support triage pilot"
 ```
+
+For a text-only installation, omit `--bundled-logo` to preview the document or replace it with `--logo PATH` for approved local artwork. Deliver the final artifact as a PDF.
 
 ## Brand Notes
 
@@ -121,9 +123,9 @@ Use a direct, practical, low-hype tone. The orchestrator coordinates the lifecyc
 
 ## Runtime Permissions
 
-This skill is a local workflow-orchestration and document-rendering workflow. It reads bundled workflow definitions, schemas, references, examples, Mermaid sources, `assets/logo.png`, and user-provided project-state/workflow facts. It writes only user-selected PDF/PNG/Markdown artifact paths when `scripts/render_pdf.py` is explicitly run.
+This skill is a local workflow-orchestration and document-rendering workflow. It reads bundled workflow definitions, schemas, references, examples, Mermaid sources, any explicitly selected local logo, and user-provided project-state/workflow facts. It writes only user-selected PDF/PNG/Markdown artifact paths when `scripts/render_pdf.py` is explicitly run.
 
-It does not send emails, call external workflow systems, call Mautic or other CRMs, contact certificate services, require credential access, create persistence, escalate privileges, perform destructive file operations, or run background services.
+Run the skill locally with ordinary user permissions. Never request elevated access or credentials. The skill does not send email, contact external workflow systems, CRMs (including Mautic) or certificate services, install persistent or background services, or perform destructive file operations.
 
 ## Network Boundary
 

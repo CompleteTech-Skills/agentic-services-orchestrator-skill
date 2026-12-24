@@ -49,6 +49,10 @@ def unset(value: Any) -> bool:
     return value is None or (isinstance(value, str) and value.strip().upper() in ("", "TBD"))
 
 
+def named_approver(value: Any) -> bool:
+    return isinstance(value, str) and not unset(value)
+
+
 def iso_date(value: Any) -> bool:
     if isinstance(value, (dt.date, dt.datetime)):
         return True
@@ -94,7 +98,7 @@ class Checker:
         known = set(self.field_for.values())
         for gate_id, field in self.field_for.items():
             if field not in self.approvals:
-                self.fail("missing_approval_record", f"gate {gate_id!r} has no approvals.{field} record")
+                self.fail("missing_approval_record", f"gate {gate_id!r} requires a record at approvals.{field}")
         for field, record in self.approvals.items():
             if field not in known:
                 self.fail("unknown_approval", f"approvals.{field} does not match any gate in the workflow definition")
@@ -103,11 +107,11 @@ class Checker:
                 self.fail("invalid_approval", f"approvals.{field} must be a mapping")
                 continue
             status = record.get("status")
-            if status not in self.states:
+            if not isinstance(status, str) or status not in self.states:
                 self.fail("invalid_approval", f"approvals.{field}.status {status!r} is not an approval state")
             elif status in AUTHORIZING:
-                if unset(record.get("approved_by")):
-                    self.fail("approval_without_attribution", f"approvals.{field} is {status} but approved_by is missing")
+                if not named_approver(record.get("approved_by")):
+                    self.fail("approval_without_attribution", f"approvals.{field} is {status} but approved_by must name the approver")
                 if not iso_date(record.get("approved_at")):
                     self.fail("approval_without_attribution", f"approvals.{field} is {status} but approved_at is not an ISO date")
 
@@ -117,11 +121,11 @@ class Checker:
             return f"gate {gate_id!r} is not defined"
         record = self.approval(gate_id)
         if record is None:
-            return f"no approvals.{self.field_for[gate_id]} record"
+            return f"required record approvals.{self.field_for[gate_id]} is missing"
         status = record.get("status")
-        if status not in AUTHORIZING:
+        if not isinstance(status, str) or status not in AUTHORIZING:
             return f"approvals.{self.field_for[gate_id]} is {status!r}"
-        if unset(record.get("approved_by")) or not iso_date(record.get("approved_at")):
+        if not named_approver(record.get("approved_by")) or not iso_date(record.get("approved_at")):
             return f"approvals.{self.field_for[gate_id]} lacks approver or ISO date"
         if action and status != "approved":
             if action not in as_list(record.get("permits")):

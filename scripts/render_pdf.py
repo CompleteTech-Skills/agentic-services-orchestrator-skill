@@ -6,9 +6,9 @@ CompleteTech LLC branding (logo, palette, cover, letterhead, watermark, footer)
 can be applied to every skill in the library.
 
 Usage:
-    python render_branded_pdf.py \
+    python scripts/render_pdf.py \
         --markdown doc.md --out out.pdf --png out.png \
-        --logo /path/assets/logo.png \
+        --bundled-logo \
         --title "Statement of Work" --eyebrow "COMPLETETECH LLC" \
         --doc-type "PROPOSAL" \
         --subtitle "Prepared for <b>Northwind Trading Co.</b>" \
@@ -51,7 +51,7 @@ BRAND = {
     "zebra": "#F8FAFC",
     "brand_name": "CompleteTech",
     "brand_tagline": "Innovation at Every Integration",
-    "contact": "complete.tech  ·  Timothy.Gregg@complete.tech",
+    "contact": "complete.tech  ·  contact@example.com",
 }
 
 
@@ -82,13 +82,10 @@ def palette() -> Dict[str, colors.Color]:
 def draw_logo(c: pdf_canvas.Canvas, x: float, y: float, size: float,
               logo_path: Optional[Path], pal: Dict[str, colors.Color],
               on_dark: bool = False) -> None:
-    if logo_path and logo_path.exists():
-        try:
-            c.drawImage(ImageReader(str(logo_path)), x, y, width=size, height=size,
-                        preserveAspectRatio=True, mask="auto")
-            return
-        except Exception:
-            pass
+    if logo_path is not None:
+        c.drawImage(ImageReader(str(logo_path)), x, y, width=size, height=size,
+                    preserveAspectRatio=True, mask="auto")
+        return
     radius = size * 0.18
     c.saveState()
     fill = pal["white"] if on_dark else pal["accent"]
@@ -113,20 +110,14 @@ class LogoFlowable(Flowable):
         return self.size, self.size * 0.52
 
     def draw(self):
-        if self.logo_path and self.logo_path.exists():
-            try:
-                img = ImageReader(str(self.logo_path))
-                iw, ih = img.getSize()
-                ratio = ih / iw
-                w = self.size
-                h = w * ratio
-                self.canv.drawImage(img, 0, 0, width=w, height=h,
-                                    preserveAspectRatio=True, mask="auto")
-                self.height = h
-                return
-            except Exception:
-                pass
-        draw_logo(self.canv, 0, 0, self.size * 0.4, self.logo_path, self.pal)
+        if self.logo_path is None:
+            draw_logo(self.canv, 0, 0, self.size * 0.4, None, self.pal)
+            return
+        img = ImageReader(str(self.logo_path))
+        iw, ih = img.getSize()
+        self.height = self.size * ih / iw
+        self.canv.drawImage(img, 0, 0, width=self.size, height=self.height,
+                            preserveAspectRatio=True, mask="auto")
 
 
 # --------------------------------------------------------------------------- #
@@ -558,7 +549,13 @@ def main() -> int:
     ap.add_argument("--markdown", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--png", default=None)
-    ap.add_argument("--logo", default=None)
+    logos = ap.add_mutually_exclusive_group()
+    logos.add_argument("--logo", type=Path, help="Use an approved local logo file.")
+    logos.add_argument(
+        "--bundled-logo", dest="logo", action="store_const",
+        const=Path(__file__).resolve().parents[1] / "assets" / "logo.png",
+        help="Use the CompleteTech logo from a full checkout.",
+    )
     ap.add_argument("--title", default="Document")
     ap.add_argument("--eyebrow", default="CompleteTech LLC")
     ap.add_argument("--doc-type", default="")
@@ -572,10 +569,12 @@ def main() -> int:
     ap.add_argument("--scale", type=float, default=2.0)
     ap.add_argument("--cols", type=int, default=None)
     args = ap.parse_args()
+    if args.logo is not None and not args.logo.is_file():
+        ap.error(f"Logo file not found at {args.logo}. Use --logo PATH for approved local artwork.")
 
     meta = parse_meta(args.meta)
     cfg = {
-        "logo": Path(args.logo).resolve() if args.logo else None,
+        "logo": args.logo.resolve() if args.logo else None,
         "title": args.title, "eyebrow": args.eyebrow, "doc_type": args.doc_type,
         "subtitle": args.subtitle, "meta": meta,
         "doc_id": args.doc_id or (meta[0][1] if meta else ""),

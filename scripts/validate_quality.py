@@ -34,7 +34,7 @@ SPECIAL_TEXT_FILES = {"LICENSE", "README", "SKILL.md", "QUALITY.md", "CLAW_HUB_P
 DEFAULT_CLAWHUBIGNORE_PATTERNS = [
     "*.png", "*.jpg", "*.jpeg", "*.gif", "*.ico", "*.pdf", "*.docx", "*.ipynb", "*.ttf", "*.otf", "*.woff", "*.woff2",
     "preview/", "output/", "__pycache__/", "*.py[cod]", "*$py.class", ".mypy_cache/", ".pytest_cache/", ".ruff_cache/",
-    ".venv/", "venv/", "env/", "ENV/", ".env", ".env.*", "secrets.json", "*_secret.ini", "*_local.ini", "*.tmp",
+    ".venv/", "venv/", "env/", "ENV/", ".env*", "*secret*.json", "*_secret.ini", "*_local.ini", "*.tmp",
     ".DS_Store", "Thumbs.db", "desktop.ini",
 ]
 
@@ -273,7 +273,7 @@ def validate_clawhub_bundle() -> None:
         assert_dependency(openclaw, "pyyaml")
 
     patterns = ignore_patterns()
-    for required_pattern in ["*.png", "*.pdf", "*.docx", "*.ttf", "preview/", "output/", ".env", "*.tmp"]:
+    for required_pattern in ["*.png", "*.pdf", "*.docx", "*.ttf", "preview/", "output/", ".env*", "*.tmp"]:
         if required_pattern not in patterns:
             raise RuntimeError(f".clawhubignore missing required pattern: {required_pattern}")
     candidate_files = publish_candidate_files(patterns)

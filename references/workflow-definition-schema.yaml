@@ -126,6 +126,6 @@ workflow_definition_schema:
     - id: external_action_without_approval_evidence
       description: External send, launch, payment request, public proof, or production-impacting action needs approval evidence.
     - id: approval_without_attribution
-      description: An approved, conditional, or partial approval must record approved_by and an ISO approved_at date.
+      description: An approved, conditional, or partial approval must record the approver’s name or role in approved_by (a nonblank string other than TBD) and an ISO approved_at date.
     - id: missing_approval_record
       description: Every gate in the workflow definition needs a record under project_state.approvals, even if its status is unknown.

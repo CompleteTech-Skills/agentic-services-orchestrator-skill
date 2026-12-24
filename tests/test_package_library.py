@@ -1,5 +1,4 @@
 """Offline tests for library selection and non-executing installation plans."""
-import importlib.util
 import io
 import json
 import shutil
@@ -15,10 +14,7 @@ from test_package_contract import png_fixture
 
 ROOT = Path(__file__).resolve().parents[1]
 with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
-    spec = importlib.util.spec_from_file_location("skill_library", ROOT / "scripts/skill_library.py")
-    assert spec is not None and spec.loader is not None
-    library = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(library)
+    import skill_library as library
 
 
 class SkillLibraryTests(unittest.TestCase):
