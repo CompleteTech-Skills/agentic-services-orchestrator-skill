@@ -1,18 +1,17 @@
 """Synthetic project_state checks for scripts/validate_state.py; no specialist code is executed."""
-import importlib.util
 import io
 import json
 import re
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-SPEC = importlib.util.spec_from_file_location("validate_state", ROOT / "scripts/validate_state.py")
-assert SPEC and SPEC.loader
-state_check = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(state_check)
+with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+    import validate_state as state_check
 
 try:
     import yaml
@@ -73,6 +72,26 @@ class StateValidatorTests(unittest.TestCase):
         self.assertEqual(rules(self.check(state)), ["approval_without_attribution", "gate_not_satisfied"])
         state["approvals"]["signoff"] = approval("approved", "Signer", "2026-06-01")
         self.assertEqual(self.check(state), [])
+
+    def test_gate_requires_a_named_approver_for_transitions_and_actions(self):
+        for value in (None, "", "  ", " tbd ", False, 0, [], {}, ["Signer"]):
+            with self.subTest(approved_by=value):
+                state = base_state()
+                state["state_transitions"].append({"from": "review", "to": "done", "when": "signed"})
+                state["approvals"]["signoff"] = approval("approved", value, "2026-06-01")
+                state["approvals"]["external_send"] = approval("partial", value, "2026-06-01", ["external_send"])
+                self.assertEqual(rules(self.check(state, ["external_send"])), [
+                    "approval_without_attribution", "external_action_without_approval_evidence", "gate_not_satisfied",
+                ])
+
+    def test_malformed_status_is_reported_and_blocks_the_action(self):
+        for value in (["approved"], {"approved": True}):
+            with self.subTest(status=value):
+                state = base_state()
+                state["approvals"]["external_send"] = approval(value, "Sender", "2026-06-01")
+                self.assertEqual(rules(self.check(state, ["external_send"])), [
+                    "external_action_without_approval_evidence", "invalid_approval",
+                ])
 
     def test_stale_approvals_do_not_authorize(self):
         for status in ("expired", "superseded", "rejected", "blocked", "requested"):

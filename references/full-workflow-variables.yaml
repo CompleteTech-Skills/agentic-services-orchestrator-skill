@@ -361,7 +361,7 @@ workflow_generation:
     - production deployment
     - autonomous refunds
     - legal/compliance certification
-    - customer-facing sends without approval
+    - customer-facing sends that lack explicit approval
     acceptance_criteria:
     - routing accuracy meets target
     - reviewer workflow documented

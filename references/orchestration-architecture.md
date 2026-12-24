@@ -222,7 +222,7 @@ When blocked, return the smallest useful next action: targeted questions, requir
 
 Append event entries when the workflow materially changes: `artifact_created`, `artifact_revised`, `approval_requested`, `approval_changed`, `blocker_added`, `blocker_removed`, `scope_changed`, `owner_changed`, `decision_recorded`, `track_started`, `track_closed`, and `recovery_action_selected`.
 
-Validate state using `references/workflow-definition-schema.yaml` before final output, terminal state, or external action. The validator guidance covers invalid transitions, missing owners, orphaned blockers, stale approvals, artifacts without source/version, gates bypassed without rationale, unresolved conflicts, terminal states reached with open blockers, and external actions without approval evidence.
+Validate state using `references/workflow-definition-schema.yaml` before final output, terminal state, or external action. The validator guidance covers invalid transitions, missing owners, orphaned blockers, stale approvals, artifacts without source/version, gates bypassed without rationale, unresolved conflicts, terminal states reached with open blockers, and external actions lacking recorded approval from an authorized person.
 
 ## 7. Adapter Examples
 
@@ -314,7 +314,7 @@ Use the orchestrator when a request spans more than one skill or stage. It must:
 - Invoice: create billing documents from approved commercial triggers; output invoice artifacts; do not own accounting/tax/legal decisions.
 - Certificate: generate attendance certificates from verified recipient/course facts; output certificate PDF paths; do not own proof or delivery acceptance.
 - Case Study: package verified approved outcomes; output proof assets and approval/anonymization notes; do not invent metrics or public permission.
-- Email: draft messages and sequences from supplied artifacts; output copy; do not create the underlying business artifact or send without approval.
+- Email specialists draft messages and sequences from supplied artifacts. Keep the underlying artifact with its owner. Require explicit approval for each external send.
 - Envelope: package artifacts for delivery; output envelope PDFs, attachment manifests, filenames, recipients, and readiness notes; do not author artifact content.
 - Security Review: assess risk, permissions, sensitive data, external actions, and launch/proof gates; output blockers/signoff/residual risks; do not claim formal certification.
 

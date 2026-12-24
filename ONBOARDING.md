@@ -1,6 +1,6 @@
 # Start here: agentic-services-orchestrator-skill
 
-<p align="center"><img src="assets/logo.png" alt="CompleteTech LLC logo" width="260"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/CompleteTech-Skills/agentic-services-orchestrator-skill/49a9af65fc70be8bbd607d6a55d7de7cc605c11f/assets/logo.png" alt="CompleteTech LLC logo" width="260"></p>
 
 **CompleteTech LLC Skills** — Lifecycle routing and approval-aware handoffs.
 
@@ -30,8 +30,10 @@ On Windows PowerShell, create the environment with `py -3 -m venv .venv`, then u
 Run from the skill root. The commands below use bundled synthetic/example inputs, not client data. They can replace an earlier demonstration at the same output path; choose a new filename when retaining prior output.
 
 ```bash
-python scripts/render_pdf.py --markdown assets/examples/example.md --out output/onboarding-demo.pdf --logo assets/logo.png --title "Orchestration demonstration"
+python scripts/render_pdf.py --markdown assets/examples/example.md --out output/onboarding-demo.pdf --bundled-logo --title "Orchestration demonstration"
 ```
+
+For a text-only installation, omit `--bundled-logo` for a preview or replace it with `--logo PATH` for approved local artwork.
 
 The bundled orchestration overview renders to `output/onboarding-demo.pdf`. For actual routing, load `references/completetech-services-workflow.yaml` and follow `SKILL.md`; generating this PDF does not execute a workflow or approve a transition.
 
