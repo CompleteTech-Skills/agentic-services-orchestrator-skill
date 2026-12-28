@@ -1,0 +1,151 @@
+{
+ "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+ "evidence": {
+  "config_sha256": "9372e1d3d308adcf6d38edd4a30699f9ff8e768ce924a3eee25d11e67a0385b2",
+  "inputs": {
+   "description": "Coordinate the CompleteTech LLC agentic services skill library: lifecycle routing, sequencing, handoffs, and approval gates.",
+   "icon_sha256": "ab6036d95419f2eafef9f830effe7c16da69a1b69fcb401335a578cd9c7deaf0",
+   "language": "Python",
+   "license": "MIT",
+   "override_sha256": "de87b59bc0d9e42871cd1e8e1a34b261f1a5f89cfda9d5370d7dff3a4dc1d85c",
+   "owner": "CompleteTech-Skills",
+   "repo": "agentic-services-orchestrator-skill",
+   "topics": [
+    "agentic-development",
+    "agentic-workflows",
+    "claude-skill",
+    "codex-skill",
+    "completetech",
+    "lifecycle",
+    "orchestration",
+    "pdf-generator",
+    "skill-routing",
+    "workflow-orchestration"
+   ],
+   "type": "agent-skills",
+   "visibility": "public"
+  },
+  "missing": [],
+  "outputs": {
+   "README.md": {
+    "sha256": "4619911fbbdbdc66707e93f24a7818262a97f5c916b47eb9ac081bab930c5306"
+   },
+   "assets/examples/example.png": {
+    "sha256": "c0f3042c2701248155a7219017a4a34961cdd596346b7e728085c0e023e4ef89"
+   },
+   "docs/images/banner.png": {
+    "sha256": "e433a8f0288575f7803bb1e8ee94087b471043be83890056b160fc2a72568bd9"
+   },
+   "docs/images/card.svg": {
+    "sha256": "0a18359b3d49b753ae6a8e80b00fcdbe9d41de0df48c26f62526f131e38babe6"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "fingerprint": "4283f4f0d08f0d1d97b60d0d8a5c665e77e23bf17b870c3a95e6e4320a5d4d3d",
+ "inputs": {
+  "description": "Coordinate the CompleteTech LLC agentic services skill library: lifecycle routing, sequencing, handoffs, and approval gates.",
+  "icon_sha256": "ab6036d95419f2eafef9f830effe7c16da69a1b69fcb401335a578cd9c7deaf0",
+  "language": "Python",
+  "license": "MIT",
+  "override_sha256": "de87b59bc0d9e42871cd1e8e1a34b261f1a5f89cfda9d5370d7dff3a4dc1d85c",
+  "owner": "CompleteTech-Skills",
+  "repo": "agentic-services-orchestrator-skill",
+  "topics": [
+   "agentic-development",
+   "agentic-workflows",
+   "claude-skill",
+   "codex-skill",
+   "completetech",
+   "lifecycle",
+   "orchestration",
+   "pdf-generator",
+   "skill-routing",
+   "workflow-orchestration"
+  ],
+  "type": "agent-skills",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 144816,
+   "chips": [
+    {
+     "box": [
+      520,
+      258.5,
+      170.0,
+      38
+     ],
+     "kind": "attr",
+     "source": "topics",
+     "text": "Claude · Codex"
+    },
+    {
+     "box": [
+      702.0,
+      258.5,
+      96.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "meta",
+     "text": "Python"
+    },
+    {
+     "box": [
+      810.1,
+      258.5,
+      63.6,
+      38
+     ],
+     "kind": "attr",
+     "source": "license",
+     "text": "MIT"
+    }
+   ],
+   "fingerprint": "4283f4f0d08f0d1d97b60d0d8a5c665e77e23bf17b870c3a95e6e4320a5d4d3d",
+   "icon_source": "repo",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1248476427,
+   "scale": 2,
+   "sha256": "e433a8f0288575f7803bb1e8ee94087b471043be83890056b160fc2a72568bd9"
+  },
+  "card.svg": {
+   "bytes": 25754,
+   "fingerprint": "4283f4f0d08f0d1d97b60d0d8a5c665e77e23bf17b870c3a95e6e4320a5d4d3d",
+   "repository_id": 1248476427,
+   "sha256": "0a18359b3d49b753ae6a8e80b00fcdbe9d41de0df48c26f62526f131e38babe6"
+  }
+ },
+ "provenance": {
+  "fingerprint": "4283f4f0d08f0d1d97b60d0d8a5c665e77e23bf17b870c3a95e6e4320a5d4d3d",
+  "first_run_at": "2026-12-28T22:56:53Z",
+  "last_changed_at": "2026-12-28T22:56:53Z",
+  "last_run_at": "2026-12-28T22:56:53Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 1,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/examples/example.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg"
+  ],
+  "target": {
+   "id": "CompleteTech-Skills/agentic-services-orchestrator-skill",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
