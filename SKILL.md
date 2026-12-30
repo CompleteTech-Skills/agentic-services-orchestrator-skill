@@ -18,7 +18,7 @@ metadata:
       - kind: uv
         package: pypdfium2==5.8.0
       - kind: uv
-        package: pillow==12.2.0
+        package: pillow==13.0.0
 ---
 
 # Agentic Services Orchestrator Skill
@@ -317,4 +317,4 @@ python3 scripts/render_pdf.py \
   --meta "DOCUMENT NO.=ORCH-2026-001" --meta "DATE=2026-05-24"
 ```
 
-`scripts/render_pdf.py` applies the shared CompleteTech branding (logo, cover page, letterhead band, watermark, footer) and supports a Markdown subset: `#`/`##`/`###` headings, paragraphs, `-` bullet lists, tables, `>` callouts, `**bold**`, and `[PAGE_BREAK]`. It requires `reportlab==4.5.1`; the optional `--png` preview montage requires `pypdfium2==5.8.0` and `pillow==12.2.0`. See `assets/examples/` for a rendered example.
+`scripts/render_pdf.py` applies the shared CompleteTech branding (logo, cover page, letterhead band, watermark, footer) and supports a Markdown subset: `#`/`##`/`###` headings, paragraphs, `-` bullet lists, tables, `>` callouts, `**bold**`, and `[PAGE_BREAK]`. It requires `reportlab==4.5.1`; the optional `--png` preview montage requires `pypdfium2==5.8.0` and `pillow==13.0.0`. See `assets/examples/` for a rendered example.
