@@ -6,7 +6,7 @@ version: 1.1.0
 metadata:
   openclaw:
     skillKey: agentic-services-orchestrator-skill
-    homepage: https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill
+    homepage: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill
     requires:
       bins:
         - python3
