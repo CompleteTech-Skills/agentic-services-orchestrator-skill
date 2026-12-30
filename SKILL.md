@@ -27,281 +27,75 @@ metadata:
 
 Coordinate workflow state, routing, sequencing, dependency tracking, handoff contracts, missing-info handling, approval gates, validation, recovery, and plugin-weaving across configurable workflow domains. The CompleteTech LLC agentic services lifecycle is the built-in default adapter, not the hardcoded core. Specialist skills own their artifacts.
 
-For the complete architecture, per-skill responsibility matrix, handoff schema, plugin-weaving model, deduplication guidance, and example multi-skill workflows, load `references/orchestration-architecture.md`. For schema-driven routing, load `references/workflow-definition-schema.yaml` and the default adapter `references/completetech-services-workflow.yaml`.
+Load extra detail only when needed:
+- `references/project-state-handoff.md` - full `project_state` YAML schema and approval status glossary.
+- `references/workflow-examples.md` - common workflow scenarios, non-linear/parallel patterns, and exception playbooks.
+- `references/workflow-definition-schema.yaml` and `references/completetech-services-workflow.yaml` - schema and default adapter.
+- `references/orchestration-architecture.md` - full architecture, responsibility matrix, and plugin-weaving model.
+- `agents/README.md` - explicit invocation guidance and Codex-specific `agents/openai.yaml` policy.
 
-## System Boundary
+## Boundaries, Permissions, and Network
 
-This skill owns workflow definition loading, routing policy, project state, event logging, validation, recovery selection, and specialist handoff coordination. It does not author specialist artifacts directly, replace generator scripts, approve commercial/legal/billing/security decisions, or change another skill's business logic. Use adapter definitions to add new workflow domains without rewriting this file.
+- **System boundary:** Owns workflow definition loading, routing policy, project state, event logging, validation, recovery selection, and specialist handoff coordination. Does not author specialist artifacts directly, replace generator scripts, approve commercial/legal/billing/security decisions, or change another skill's business logic. Use adapter definitions to add new workflow domains without rewriting this file.
+- **Runtime permissions:** Local workflow-orchestration and document-rendering skill. Reads bundled workflow definitions, schemas, references, examples, Mermaid sources, `assets/logo.png`, and user-provided facts. Writes only user-selected PDF/PNG/Markdown paths when `scripts/render_pdf.py` is explicitly run. `scripts/validate_state.py` only reads `project_state` and a workflow definition and prints violations.
+- **Explicit consent / prohibited actions:** Never send emails, call external workflow systems, CRMs, or certificate services, access credentials, create persistence, escalate privileges, perform destructive file operations, or run background services.
+- **Network boundary:** Local-only. No outbound network helpers, callbacks, receipts, telemetry submission, or external metadata posting.
 
-## Runtime Permissions
+## Workflow Model and Adapter Selection
 
-This skill is a local workflow-orchestration and document-rendering workflow. It reads bundled workflow definitions, schemas, references, examples, Mermaid sources, `assets/logo.png`, and user-provided project-state/workflow facts. It writes only user-selected PDF/PNG/Markdown artifact paths when `scripts/render_pdf.py` is explicitly run. `scripts/validate_state.py` only reads a project_state file and a workflow definition and prints violations.
+Core primitives: `workflow_type` (adapter key, e.g. `completetech_services`, `hiring_pipeline`, `software_release`), `stage`, `track`, `artifact`, `actor` / `owner`, `decision`, `gate`, `dependency`, `event`, `state_transition`, and `recovery_action`.
 
-It does not send emails, call external workflow systems, call Mautic or other CRMs, contact certificate services, require credential access, create persistence, escalate privileges, perform destructive file operations, or run background services.
+- Default adapter: `references/completetech-services-workflow.yaml` (used when `project_state.workflow_type` is unspecified).
+- Default CompleteTech lifecycle: Discovery -> Proposal -> Contract -> Delivery -> Customer Success. Treat it as a state map, not a strict pipeline: work may move forward, loop backward, skip a stage (with rationale), reopen an approval, split into parallel tracks, stall, or branch into change-order work.
+- Supporting outputs: Invoice, Certificate, Case Study, Email, Envelope.
+- **Security overlay:** Security review is not the default gate for every workflow. Run approval/risk triage first; invoke security review only when sensitive data, permissions, credentials, new tools/integrations, production launch, external tool actions, public proof confidentiality, incident response, or material security/compliance risk is involved.
 
-## Network Boundary
+## Routing and Operating Procedure
 
-This skill is local-only. It does not include outbound network helpers, callbacks, receipt helpers, telemetry submission, CRM integrations, or any helper that posts orchestration run metadata to an external service.
+1. **Load adapter and state:** Load the workflow definition for `project_state.workflow_type` (default `completetech_services`). Identify intent, current stage, active tracks, artifact versions, prior handoffs, approval history, event log, missing facts, dependencies, blockers, conflicts, owner, urgency, and due dates.
+2. **Classify transition and check adapter rules:** Decide whether the request is forward progress, backward rework, a skipped-stage exception, reopened approval, continuation, revision, escalation, packaging, or parallel work. Check `allowed_transitions`, `routing_rules`, `required_fields`, `gates`, and `specialist_owners`.
+3. **Check artifact versions:** Before creating a new artifact, decide whether to revise, supersede, fork, archive, or reference an existing one. Do not create duplicate parallel artifacts without a recorded fork reason.
+4. **Run approval/risk triage:** Route ordinary commercial, legal, billing, external-send, public-proof, and client-authority gates to the owning approver or specialist. Invoke security review only for security-sensitive triggers.
+5. **Preserve facts and unknowns:** Use `TBD` for missing facts, owners, pricing, outcomes, dates, or approvals instead of inventing values. Carry forward facts, assumptions, conflicts, blockers, approvals, `approval_history`, `decision_log`, `events`, and `source_artifacts`.
+6. **Validate before gated action:** Append an `events` entry for material state changes and run `scripts/validate_state.py` (see State Validation). Stop at the gate before public use, legal commitment, invoice issuance, production launch, external communication, packaging/sending, or proof publication.
+7. **Hand off cleanly:** Return a compact `project_state` package (template in `references/project-state-handoff.md`) with workflow type, artifact paths, version relationships, decisions, unresolved questions, blockers, approvals, latest events, next owner, next decision needed, and next recommended skill. Update shared `project_state` after each specialist returns output.
 
-## Universal Workflow Model
+For worked scenarios (lead-to-proposal, kickoff, launch readiness, post-launch support, proof, certificates, scope change, reopened approvals, and non-services adapters) and exception playbooks, load `references/workflow-examples.md`.
 
-The orchestrator is based on generic workflow primitives:
+## Specialist Skills and Boundaries
 
-- `workflow_type`: the domain adapter key, such as `completetech_services`, `hiring_pipeline`, or `software_release`.
-- `stage`: named lifecycle position in a workflow definition.
-- `track`: parallel workstream with stage, status, owner, dependencies, blockers, and output limits.
-- `artifact`: versioned work product with source artifacts and approval impact.
-- `actor` / `owner`: person, role, specialist skill, plugin, or external approver responsible for an action.
-- `decision`: recorded choice with rationale, evidence, and affected tracks/artifacts.
-- `gate`: approval, risk, quality, policy, compliance, or authority checkpoint.
-- `dependency`: fact, artifact, approval, event, or external condition needed before action.
-- `event`: append-only state change in the workflow event log.
-- `state_transition`: movement between stages/tracks/statuses allowed by the workflow definition.
-- `recovery_action`: smallest useful safe action when work is blocked or underspecified.
+- `agentic-discovery-skill`: fact finding, workflow maps, readiness, success criteria, risk/excluded-use checks, proposal handoff briefs. Outputs are not final proposals, contracts, invoices, delivery plans, security signoffs, or public proof.
+- `agentic-proposal-skill`: buyer-facing scope, SOWs, pilot plans, evaluation plans, roadmaps, change orders. Must use verified discovery or user-provided facts; use `TBD` for unknowns.
+- `agentic-contract-skill`: agreement content and contract packages from approved commercial facts. Must not invent legal, pricing, tax, payment, client, authority, signature, or approval facts.
+- `agentic-delivery-skill`: execution, kickoff, project controls, evaluation, launch readiness, handoff, runbooks, closeout inside approved scope. Route new scope to proposal or change-order work first.
+- `agentic-customer-success-skill`: relationship state, contact routing, account health, renewals, expansion, escalations, advocacy planning. Internal/account artifacts, not public proof.
+- `agentic-invoice-skill`: invoice-event selection, drafts, billing documents, credits, receipts, retainers, payment requests. Must not invent commercial, pricing, tax, payment, or approval facts.
+- `agentic-certificate-skill`: certificate PDFs from verified recipient and course/workshop facts; not delivery acceptance or public proof.
+- `agentic-case-study-skill`: verified and approved proof, testimonials, public stories, quote approval, anonymization, proof libraries. Requires verified approval.
+- `agentic-email-skill`: outbound/inbound copy, sequences, cover notes, follow-ups, approval request drafts. Must not replace specialist records or approvals.
+- `agentic-envelope-skill`: addressed envelopes, delivery packages, attachments, recipient metadata, filenames, send/readiness checklists. Must not create underlying artifact content.
+- `agentic-security-review-skill`: confidentiality, sensitive data, permissions, compliance/risk, approval gates, launch blockers, escalation. Does not equal legal approval, formal certification, or external pen-testing without verified evidence.
 
-Default workflow adapter: `references/completetech-services-workflow.yaml`.
+## Evidence, State Validation, and Stop Conditions
 
-Default CompleteTech lifecycle: Discovery -> Proposal -> Contract -> Delivery -> Customer Success.
-
-Real engagements may move forward, loop backward, skip a stage, reopen an approval, split into parallel tracks, stall, or branch into change-order work. Treat the lifecycle as a state map, not a strict pipeline.
-
-Supporting outputs: Invoice, Certificate, Case Study, Email, Envelope.
-
-Overlay/gate: Security Review. Security is not the default gate for every workflow; use approval/risk triage first. Route ordinary commercial, legal, billing, external-send, public-proof, and client-authority approvals to the appropriate owner or specialist. Invoke security review only when sensitive data, permissions, credentials, new tools/integrations, production launch, external tool actions, public proof confidentiality, incident response, or material security/compliance risk is involved.
-
-## Routing Logic
-
-1. Load the applicable workflow definition from `project_state.workflow_type`; use `completetech_services` when unspecified.
-2. Classify intent: create, revise, continue, route, package, send, review, approve, escalate, recover, archive, validate, or start a new workstream.
-3. Identify current state from workflow definition, explicit user context, active tracks, existing artifacts, prior handoff notes, approval history, event log, blockers, due dates, and known conflicts.
-4. Decide whether the request is forward progress, backward rework, a skipped-stage exception, a reopened approval, a continuation, a revision, an escalation, a packaging task, or a parallel workstream.
-5. Check `allowed_transitions`, `routing_rules`, `required_fields`, `gates`, and `specialist_owners` from the workflow definition before routing.
-6. Check artifact versions before creating anything new. Revise, supersede, fork, archive, or reference the existing artifact when that is the cleaner state transition.
-7. Route by requested outcome, current stage/track, artifact versions, missing facts, conflicts, dependencies, approvals, risk/approval triage, urgency, owner, allowed transitions, and domain adapter rules.
-8. Run approval/risk triage. Invoke security review only for security-sensitive triggers; otherwise use the relevant commercial, legal, billing, recipient, proof, client-authority, or domain-specific approval gate.
-9. Append a relevant event for material state changes, such as artifact revision, approval change, blocker update, owner change, decision, track start/close, or recovery action.
-10. Run `scripts/validate_state.py` (see State Validation) and validate state before final output or external action. Stop or recover if there are invalid transitions, missing owners, orphaned blockers, stale approvals, unversioned artifacts, bypassed gates without rationale, unresolved conflicts, terminal states with open blockers, or external actions without approval evidence.
-11. Return a handoff package with workflow type, artifact paths, version relationships, decisions, unresolved questions, blockers, approvals, latest events, next owner, next decision needed, and next recommended skill.
-
-## Skill Invocation Rules
-
-- `agentic-discovery-skill`: fact finding, workflow maps, readiness, success criteria, risk/excluded-use checks, and proposal handoff briefs.
-- `agentic-proposal-skill`: buyer-facing scope, SOWs, pilot recommendations, evaluation plans, roadmaps, and change-order proposals.
-- `agentic-contract-skill`: agreement content and contract package generation from approved commercial facts.
-- `agentic-delivery-skill`: execution, kickoff, project controls, evaluation, launch readiness, handoff, runbooks, and closeout after approval.
-- `agentic-customer-success-skill`: relationship state, contact routing, account health, renewals, expansion, escalations, and advocacy planning.
-- `agentic-invoice-skill`: invoice-event selection, invoice drafts, billing documents, credits, receipts, retainers, and payment requests.
-- `agentic-certificate-skill`: certificate PDF generation from verified recipient and course/workshop facts.
-- `agentic-case-study-skill`: verified and approved proof, testimonials, public stories, quote approval, anonymization, and proof libraries.
-- `agentic-email-skill`: outbound/inbound message copy, sequences, cover notes, follow-ups, and approval request drafts.
-- `agentic-envelope-skill`: addressed envelopes, delivery packages, attachments, recipient metadata, filenames, and send/readiness checklists.
-- `agentic-security-review-skill`: confidentiality, sensitive data, permissions, compliance/risk, approval gates, launch blockers, and escalation.
-
-## Boundary Rules
-
-- The orchestrator owns routing and state; specialist skills do not own lifecycle orchestration.
-- Email drafts must not replace proposals, invoices, contracts, delivery records, customer records, security reviews, certificates, or proof.
-- Envelope packaging must not create contract, invoice, certificate, proposal, delivery, proof, or email content.
-- Discovery outputs are not final proposals, contracts, invoices, delivery plans, security signoffs, or public proof.
-- Proposal scope must use verified discovery or user-provided facts; use `TBD` for missing scope, proof, pricing, outcomes, or approvals.
-- Contract and invoice artifacts must not invent legal, pricing, tax, payment, client, authority, signature, or approval facts.
-- Delivery artifacts must stay inside approved scope; route new scope to proposal or change-order work first.
-- Security review does not equal legal approval, formal compliance certification, or external penetration testing unless verified evidence is provided.
-- Customer success notes are internal/account artifacts, not public proof.
-- Case studies, testimonials, quotes, and named references require verified approval.
-- Certificates require verified recipient and course/workshop facts; they are not delivery acceptance or public proof.
-
-## Context-Passing Schema
-
-Use this shape when handing work between skills:
-
-```yaml
-project_state:
-  workflow_type: completetech_services
-  workflow_definition: references/completetech-services-workflow.yaml
-  client: TBD
-  workflow: TBD
-  stage: discovery|proposal|contract|delivery|customer_success
-  lifecycle_stage: discovery|proposal|contract|delivery|customer_success
-  workflow_status: draft|active|stalled|blocked|in_review|approved|launched|closed|reopened|superseded
-  active_tracks:
-    - track_id: TBD
-      track: TBD
-      stage: discovery|proposal|contract|delivery|customer_success|support_output|security_review
-      status: draft|active|blocked|waiting|complete|superseded
-      owner: TBD
-      dependencies: []
-      blockers: []
-      due_date: TBD
-  requested_outcome: TBD
-  urgency: normal
-  owner: TBD
-  due_dates: {}
-  source_artifacts: []
-  artifact_versions:
-    - artifact: TBD
-      path: TBD
-      version: v1
-      status: draft|current|superseded|archived|forked
-      supersedes: TBD
-      source_artifacts: []
-  known_facts: {}
-  assumptions: []
-  conflicts: []
-  missing_info: []
-  dependencies: []
-  blockers: []
-  approvals:
-    commercial:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    legal_or_contract:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    security:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    external_send:  # record for the recipient_or_external_send gate
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    public_proof:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    billing:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-    client_authority:
-      status: unknown|draft|requested|partial|approved|rejected|expired|superseded|blocked|conditional
-      approved_by: TBD
-      approved_at: TBD
-      evidence: TBD
-      permits: []
-      remaining_blockers: []
-  approval_history: []
-  decision_log: []
-  security_flags: []
-  state_transitions:
-    - from: TBD
-      to: TBD
-      when: TBD
-      rationale: TBD
-  events:
-    - event_id: TBD
-      type: artifact_created|artifact_revised|approval_requested|approval_changed|blocker_added|blocker_removed|scope_changed|owner_changed|decision_recorded|track_started|track_closed|recovery_action_selected
-      actor: TBD
-      timestamp: TBD
-      related_artifact: TBD
-      related_track: TBD
-      decision: TBD
-      evidence: TBD
-      notes: TBD
-  rollback_or_recovery_action: TBD
-  next_decision_needed: TBD
-  next_skill: TBD
-  downstream_handoff: TBD
-```
-
-Approval status meanings: `unknown` means no evidence; `draft` means not ready for approval; `requested` means waiting on an approver; `partial` means only some scope or action is approved; `approved` means the listed action is permitted; `rejected` means do not proceed; `expired` means prior approval is no longer valid; `superseded` means a newer artifact or decision replaced it; `blocked` means a gate prevents action; `conditional` means proceed only within listed limits.
-
-## Non-Linear and Parallel Work
-
-- Forward progress: move to the next dependency only when required approvals and source artifacts are current.
-- Backward loop: route delivery-discovered scope, changed assumptions, or failed acceptance back to discovery, proposal, or change-order work.
-- Skipped stage: allow only when the user provides verified equivalent facts and record the skipped-stage rationale in `decision_log`.
-- Reopened approval: mark the old approval `superseded` or `expired`, record why it reopened, and stop external action until the new approval is clear.
-- Stalled work: keep the track open with owner, blocker, due date, and smallest useful recovery action.
-- Parallel tracks: proposal, security review, technical discovery, stakeholder outreach, billing prep, and delivery planning may run at the same time only when each track has explicit dependencies, blockers, owner, and allowed output state.
-- Multiple active tracks: update the shared `project_state` after each specialist result and name what changed for downstream tracks.
-
-## Exception Handling
-
-- Missing facts: ask targeted questions when the fact gates action; otherwise insert `TBD`, continue draft-only work, and record the missing fact.
-- Conflicting facts: stop the affected track, list the conflict, identify the likely source of truth, and ask for a decision.
-- Partial approval: proceed only with the permitted scope and record remaining blockers before downstream work.
-- Client scope change: route to proposal or change-order work before delivery expands scope.
-- Stakeholder unavailable: assign a fallback owner if known, draft the next safe artifact, and record the decision or approval that is waiting.
-- Security blocker: stop launch, credential use, external tool action, public proof, or external send; route to security review with required evidence.
-- Billing dispute: stop invoice send or payment request; route to invoice/customer-success context and preserve contract/SOW references without inventing terms.
-- Delivery uncovers new scope: keep current delivery inside approved scope and open a new discovery/proposal/change-order track.
-- Boundary-crossing request: route to the owning specialist and return a handoff instead of creating the artifact in the orchestrator.
-- Contradictory instructions: stop the affected action, summarize the contradiction, and ask for the source of truth.
-
-## Artifact and Version Discipline
-
-Before creating an artifact, check whether an existing artifact should be revised, superseded, forked, archived, or referenced. Handoffs must identify source artifacts, current version, superseded versions, fork reason, approval impact, and whether downstream artifacts need refresh. Do not create parallel artifacts with the same purpose unless there is a recorded fork reason.
-
-## State Validation
-
-Use `references/workflow-definition-schema.yaml` validation rules before final output, external action, or terminal state.
-
-Before any stage transition the adapter gates (`requires_gates`) and before any gated action (contract send, delivery start, invoice issuance or payment request, external send, proof publication, production launch, external tool action, acting on delegated authority), write the current `project_state` to a file and run:
+Before any adapter-gated stage transition (`requires_gates`) or gated action (contract send, delivery start, invoice issuance or payment request, external send, proof publication, production launch, external tool action, delegated authority), write the current `project_state` to a file and run:
 
 ```bash
 python3 scripts/validate_state.py project_state.yaml --action external_send
 ```
 
-Pass one `--action` per gated action about to run; ids come from `gated_actions` in the adapter. The script is local, read-only and deterministic. It exits `1` and prints one `VIOLATION [rule]` line per problem when a recorded transition is not in `allowed_transitions`, a gate required by a transition or action is not `approved`/`conditional`/`partial`, an authorizing approval lacks `approved_by` or an ISO `approved_at` date, a `conditional`/`partial` approval's `permits` do not list the requested action, a gate has no record under `approvals` (the record key is the gate's `approval_field`, so `recipient_or_external_send` is recorded under `external_send`), or tracks, artifacts or terminal states break the schema. Exit `2` means the file could not be read. On any non-zero exit, do not perform the gated step; report the violations and select a recovery action. Do not edit the state to make the check pass unless the underlying approval evidence actually exists.
+Pass one `--action` per gated action (ids come from `gated_actions` in the adapter). The script is local, read-only, and deterministic:
+- Exit `0`: recorded state passes schema and gate checks.
+- Exit `1`: prints one `VIOLATION [rule]` line per issue (invalid transition, missing/unapproved gate, missing `approved_by` or ISO `approved_at`, `conditional`/`partial` approval whose `permits` omit the action, missing approval record such as `external_send` for `recipient_or_external_send`, or invalid tracks/artifacts/terminal states).
+- Exit `2`: input file could not be read.
 
-Limits: this is a check the agent runs, not a runtime guard. Nothing in this package can stop an agent that skips the script, misrecords an approval, or acts through another tool, and a passing run does not prove the recorded approver had authority or that the evidence is genuine. Treat a pass as necessary, not sufficient; the human approval gates still apply. Stop or recover when there are invalid transitions, missing owners, orphaned blockers, stale approvals, artifacts without source/version, gates bypassed without rationale, unresolved conflicts, terminal states with open blockers, or external actions without approval evidence.
+On any non-zero exit, **do not perform the gated step**. Report the violations and select a recovery action. Never edit state to pass validation unless the underlying approval evidence actually exists.
 
-## Escalation and Recovery
+**Validation limits:** This is a check the agent runs, not a runtime guard. A passing run does not prove an approver had authority or that evidence is genuine. Human approval gates still apply.
 
-Escalate or stop when there is legal uncertainty, sensitive data exposure, credential risk, production impact, public proof risk, payment/billing ambiguity, client authority ambiguity, contradictory instructions, or any approval that is rejected, blocked, expired, or outside its permitted action.
+**Stop or escalate immediately** when there is: legal uncertainty, sensitive data exposure, credential risk, production impact, public proof risk, billing ambiguity/dispute, client authority ambiguity, contradictory instructions, unresolved conflicts, missing owners, orphaned blockers, stale/rejected/blocked/expired approvals, actions outside `permits`, artifacts without source/version, bypassed gates without rationale, terminal states with open blockers, or external actions without approval evidence.
 
-When blocked, return the smallest useful next action: targeted questions, required evidence, suggested owner, fallback path, draft-only artifact, safe partial output, or rollback/recovery step.
-
-## Common Workflows
-
-1. Lead to scoped proposal: load `completetech_services` adapter -> discovery -> email recap -> proposal -> approval/risk triage -> security review only if sensitive data/tools are involved.
-2. Proposal to signed kickoff: proposal -> contract -> invoice -> envelope package -> email cover note -> delivery after approval.
-3. Delivery launch readiness: delivery -> security review -> approval gate -> email status/update -> customer success handoff.
-4. Post-launch support: delivery support record -> customer success health/renewal -> invoice for retainer/overage if approved.
-5. Proof creation: delivery evidence -> customer success approver/timing -> case study -> security/anonymization gate -> email approval request.
-6. Training certificate: certificate -> envelope package if mailed -> email delivery message if sent digitally.
-7. Messy scope change: delivery finds new workflow -> keep current delivery bounded -> open proposal/change-order track -> approval/risk triage -> run security review only for security-sensitive risk -> update contract/invoice only after approval.
-8. Reopened launch approval: security blocker appears after conditional approval -> mark prior approval superseded -> stop launch/external actions -> route to security review -> resume only inside the new permitted scope.
-9. Non-services example: load a hiring or software-release adapter -> route by that adapter's stages, artifacts, gates, owners, and allowed transitions instead of the CompleteTech lifecycle.
-
-## Operating Pattern
-
-1. Identify workflow type, current adapter, stage, active tracks, current artifact versions, missing facts, dependencies, blockers, conflicts, approvals, owner, urgency, event log, and next decision needed.
-2. Route to the most specific specialist skill, adapter owner, or parallel track when the workflow definition allows it.
-3. Pass a compact `project_state` object plus artifact-specific inputs.
-4. Preserve facts, assumptions, blockers, approvals, approval history, event log, decision log, source artifacts, and open questions during handoff.
-5. Use `TBD` for unknowns instead of filling gaps.
-6. Stop at the appropriate approval gate before public use, legal commitment, invoice issuance, production launch, external communication, packaging/sending, or proof publication.
-7. If blocked, return the smallest useful recovery action instead of trying to complete the unsafe or underspecified work.
-8. After a specialist returns output, update `project_state`, artifact versions, active tracks, decisions, and the next skill or blocker.
-
-## Unresolved Questions
-
-- If the library becomes one package, should repeated renderer logic and shared assets move into common helpers?
-- Should `agentic-case-study-skill` be renamed to `agentic-proof-skill`?
-- Should sending, invoice issuance, and public proof publication get a dedicated approval workflow file shared by email, envelope, invoice, and case study?
+**Recovery:** Return the smallest useful safe action: targeted questions, required evidence, suggested owner, fallback owner/path, draft-only artifact with `TBD`, safe partial output within permitted scope, or a rollback/recovery step. Keep stalled tracks open with owner, blocker, due date, and recovery action.
 
 ## Rendering to a Branded PDF
 

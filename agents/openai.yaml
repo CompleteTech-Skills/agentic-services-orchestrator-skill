@@ -3,5 +3,9 @@ interface:
   short_description: "Route CompleteTech agentic service workflows"
   default_prompt: "Use $agentic-services-orchestrator-skill to choose and sequence the right CompleteTech agentic specialist skills for a multi-stage services workflow."
 
+# Codex-specific policy: Codex requires explicit invocation (for example,
+# "$agentic-services-orchestrator-skill"). Other agents can select this skill
+# explicitly by activation key or SKILL.md without relying on Codex metadata.
+# See agents/README.md for details.
 policy:
   allow_implicit_invocation: false
