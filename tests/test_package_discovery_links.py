@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import copy
 import importlib.util
 import json
 import re
@@ -55,10 +54,17 @@ class DiscoveryLinksTests(unittest.TestCase):
         assert match is not None
         self.assertEqual(match.group(1), CANONICAL_HOMEPAGE)
 
-        frontmatter = self.validator.frontmatter()
-        homepage = frontmatter.get("metadata", {}).get("openclaw", {}).get("homepage")
-        self.assertEqual(homepage, CANONICAL_HOMEPAGE)
-        self.assertNotIn(PREVIOUS_OWNER_URL, (ROOT / "SKILL.md").read_text(encoding="utf-8"))
+        skill_text = (ROOT / "SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn(PREVIOUS_OWNER_URL, skill_text)
+        frontmatter_match = re.match(r"^---\n(.*?)\n---", skill_text, re.DOTALL)
+        self.assertIsNotNone(frontmatter_match, "SKILL.md must start with frontmatter")
+        assert frontmatter_match is not None
+        homepage_match = re.search(
+            r"(?m)^\s+homepage:\s*(\S+)\s*$", frontmatter_match.group(1)
+        )
+        self.assertIsNotNone(homepage_match, "SKILL.md must declare its homepage")
+        assert homepage_match is not None
+        self.assertEqual(homepage_match.group(1), CANONICAL_HOMEPAGE)
 
     def test_onboarding_links_and_clone_use_canonical_repo(self) -> None:
         onboarding = (ROOT / "ONBOARDING.md").read_text(encoding="utf-8")
@@ -111,13 +117,11 @@ class DiscoveryLinksTests(unittest.TestCase):
         )
 
     def test_homepage_validation_accepts_canonical(self) -> None:
-        base_frontmatter = copy.deepcopy(self.validator.frontmatter())
-        base_frontmatter["metadata"]["openclaw"]["homepage"] = CANONICAL_HOMEPAGE
+        base_frontmatter = self.homepage_frontmatter(CANONICAL_HOMEPAGE)
         with mock.patch.object(self.validator, "frontmatter", return_value=base_frontmatter):
             self.validator.validate_clawhub_bundle()
 
     def test_homepage_validation_rejects_invalid_urls(self) -> None:
-        base_frontmatter = self.validator.frontmatter()
         invalid_homepages = [
             None,
             "",
@@ -138,7 +142,7 @@ class DiscoveryLinksTests(unittest.TestCase):
         ]
         for bad_url in invalid_homepages:
             with self.subTest(homepage=bad_url):
-                candidate = copy.deepcopy(base_frontmatter)
+                candidate = self.homepage_frontmatter(CANONICAL_HOMEPAGE)
                 if bad_url is None:
                     candidate["metadata"]["openclaw"].pop("homepage", None)
                 else:
@@ -146,6 +150,25 @@ class DiscoveryLinksTests(unittest.TestCase):
                 with mock.patch.object(self.validator, "frontmatter", return_value=candidate):
                     with self.assertRaisesRegex(RuntimeError, "homepage"):
                         self.validator.validate_clawhub_bundle()
+
+    @staticmethod
+    def homepage_frontmatter(homepage: object) -> dict[str, object]:
+        return {
+            "name": "agentic-services-orchestrator-skill",
+            "description": "Synthetic test fixture for homepage validation.",
+            "version": "1.0.0",
+            "metadata": {
+                "openclaw": {
+                    "skillKey": "agentic-services-orchestrator-skill",
+                    "homepage": homepage,
+                    "requires": {"bins": ["python3"]},
+                    "install": [
+                        {"package": "pyyaml"},
+                        {"package": "reportlab"},
+                    ],
+                }
+            },
+        }
 
 
 if __name__ == "__main__":
