@@ -8,19 +8,19 @@ A coordinated library of independently usable skills. This repository is the nav
 
 | Repository | Responsibility | Access |
 |---|---|---|
-| [ai-usage-ledger-skill](https://github.com/CompleteTech-LLC/ai-usage-ledger-skill) | Usage evidence and estimates; activation key `ai-usage-ledger` | Public |
-| [agentic-services-orchestrator-skill](https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill) | Route work and preserve approval-aware state | Public |
-| [agentic-discovery-skill](https://github.com/CompleteTech-LLC/agentic-discovery-skill) | Intake, readiness, scope and requirements | Public |
-| [agentic-email-skill](https://github.com/CompleteTech-LLC/agentic-email-skill) | Draft message copy and sequences, without sending | Public |
-| [agentic-proposal-skill](https://github.com/CompleteTech-LLC/agentic-proposal-skill) | Proposals, SOWs and pilot recommendations | Public |
-| [agentic-contract-skill](https://github.com/CompleteTech-LLC/agentic-contract-skill) | Agreement packages from approved terms | Public |
-| [agentic-invoice-skill](https://github.com/CompleteTech-LLC/agentic-invoice-skill) | Billing drafts from verified commercial facts | Public |
-| [agentic-delivery-skill](https://github.com/CompleteTech-LLC/agentic-delivery-skill) | Kickoff, execution, evaluation, launch and handoff | Public |
-| [agentic-security-review-skill](https://github.com/CompleteTech-LLC/agentic-security-review-skill) | Findings, controls and applicable launch blockers | Public |
-| [agentic-customer-success-skill](https://github.com/CompleteTech-LLC/agentic-customer-success-skill) | Account health, renewal and expansion | Public |
-| [agentic-case-study-skill](https://github.com/CompleteTech-LLC/agentic-case-study-skill) | Evidence-backed proof with explicit permission for use | Public |
-| [agentic-envelope-skill](https://github.com/CompleteTech-LLC/agentic-envelope-skill) | Addressed envelopes and delivery packaging | Public |
-| [agentic-certificate-skill](https://github.com/CompleteTech-LLC/agentic-certificate-skill) | Attendance certificates | Private; optional; existing access required |
+| [ai-usage-ledger-skill](https://github.com/CompleteTech-Skills/ai-usage-ledger-skill) | Usage evidence and estimates; activation key `ai-usage-ledger` | Public |
+| [agentic-services-orchestrator-skill](https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill) | Route work and preserve approval-aware state | Public |
+| [agentic-discovery-skill](https://github.com/CompleteTech-Skills/agentic-discovery-skill) | Intake, readiness, scope and requirements | Public |
+| [agentic-email-skill](https://github.com/CompleteTech-Skills/agentic-email-skill) | Draft message copy and sequences, without sending | Public |
+| [agentic-proposal-skill](https://github.com/CompleteTech-Skills/agentic-proposal-skill) | Proposals, SOWs and pilot recommendations | Public |
+| [agentic-contract-skill](https://github.com/CompleteTech-Skills/agentic-contract-skill) | Agreement packages from approved terms | Public |
+| [agentic-invoice-skill](https://github.com/CompleteTech-Skills/agentic-invoice-skill) | Billing drafts from verified commercial facts | Public |
+| [agentic-delivery-skill](https://github.com/CompleteTech-Skills/agentic-delivery-skill) | Kickoff, execution, evaluation, launch and handoff | Public |
+| [agentic-security-review-skill](https://github.com/CompleteTech-Skills/agentic-security-review-skill) | Findings, controls and applicable launch blockers | Public |
+| [agentic-customer-success-skill](https://github.com/CompleteTech-Skills/agentic-customer-success-skill) | Account health, renewal and expansion | Public |
+| [agentic-case-study-skill](https://github.com/CompleteTech-Skills/agentic-case-study-skill) | Evidence-backed proof with explicit permission for use | Public |
+| [agentic-envelope-skill](https://github.com/CompleteTech-Skills/agentic-envelope-skill) | Addressed envelopes and delivery packaging | Public |
+| [agentic-certificate-skill](https://github.com/CompleteTech-Skills/agentic-certificate-skill) | Attendance certificates | Private; optional; existing access required |
 
 Other activation keys match their repository names. Private selection does not grant access or change visibility. No private assets are copied into this public catalog.
 

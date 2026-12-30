@@ -4,7 +4,7 @@
 
 **CompleteTech LLC Skills** — Lifecycle routing and approval-aware handoffs.
 
-[Overview](README.md) · [Agent instructions](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Skill library](https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill/blob/main/references/skill-family.md)
+[Overview](README.md) · [Agent instructions](SKILL.md) · [Contributing](CONTRIBUTING.md) · [Skill library](https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill/blob/main/references/skill-family.md)
 
 ## 1. Choose the right skill
 
@@ -15,7 +15,7 @@ This is an `orchestrator`. Its install/activation key is **`agentic-services-orc
 Python 3.12 is the shared CI baseline. Git is needed only for cloning. The full GitHub checkout includes the existing brand assets; text-only registry packages can omit binary logos/previews and are not the target of the checkout validator.
 
 ```bash
-git clone https://github.com/CompleteTech-LLC/agentic-services-orchestrator-skill.git agentic-services-orchestrator-skill
+git clone https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill.git agentic-services-orchestrator-skill
 cd agentic-services-orchestrator-skill
 python3 -m venv .venv
 . .venv/bin/activate
