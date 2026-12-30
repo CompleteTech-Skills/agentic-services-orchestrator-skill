@@ -1,2 +1,5 @@
 for: CompleteTech-Skills/agentic-services-orchestrator-skill
 subtitle: Lifecycle routing, handoffs and approval gates for skills
+chips:
+  key: ["Codex skill"]
+  attrs: ["Python 3", "Local only", "MIT licensed"]
