@@ -36,13 +36,13 @@ Part of the CompleteTech LLC agentic services skill library. This skill coordina
 ## OpenClaw / ClawHub Metadata
 
 - Skill key: `agentic-services-orchestrator-skill`
-- Version-ready metadata: `1.1.0`
+- Version: `1.1.0`
 - Homepage: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill
 - README: https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill#readme
 - Runtime binaries: `python3`
-- Python packages: `reportlab==4.5.1`, `pyyaml==6.0.3` (optional PNG preview: `pypdfium2==5.8.0`, `pillow==13.0.0`)
+- Python packages: `reportlab==4.5.1`, `pyyaml==6.0.3`, `pypdfium2==5.8.0`, `pillow==13.0.0` (the last two are needed only for PNG previews)
 - Intended registry/discovery tags: `latest`, `completetech`, `codex-skill`, `agentic-development`, `agentic-workflows`, `orchestration`, `skill-routing`, `lifecycle`, `pdf`, `pdf-generator`
-- License: repository code, templates, and documentation use MIT; prepared for ClawHub publishing, publication is a separate, approved step (see `CLAW_HUB_PUBLISHING.md`).
+- License: repository code, templates, and documentation use MIT. The repository is prepared for ClawHub publishing; publication is a separate, approved step (see `CLAW_HUB_PUBLISHING.md`).
 - Brand assets: CompleteTech LLC names, logos, seals, and brand assets are reserved; see `BRAND_ASSETS.md`.
 
 ## Workflow Diagram
@@ -103,19 +103,42 @@ flowchart LR
 - `references/skill-library.json` - machine-readable catalog of the family's member repositories.
 - `references/full-workflow-variables.md` and `references/full-workflow-variables.yaml` - canonical variable set passed between skills across the full workflow.
 - `references/alignment-pass2.md` - notes from the second cross-skill alignment pass.
+- `scripts/validate_package.py` and `scripts/validate_quality.py` - package contract and quality checks.
 - `scripts/skill_library.py` - lists, plans installation of, or audits local CompleteTech skills from the catalog (`list`, `plan`, `audit`); it never clones or executes them.
 - `scripts/render_pdf.py` - branded CompleteTech PDF generator (Markdown -> PDF + optional PNG preview).
-- `requirements.txt` - Python dependencies for branded PDF rendering.
+- `requirements.txt` - pinned Python dependencies for PDF rendering and optional PNG previews.
+- `tests/` - unit tests for the package contract, the skill library, and the state check.
 
 ## Quick Start
 
-Load the skill when work spans multiple stages, owners, adapters, approvals, or artifacts. Use `project_state.workflow_type` to select an adapter; when it is missing, the orchestrator defaults to `completetech_services`.
+Clone the full repository and install its Python dependencies:
+
+```bash
+git clone https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill.git agentic-services-orchestrator-skill
+cd agentic-services-orchestrator-skill
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Load `SKILL.md` with your agent when work spans multiple stages, owners, adapters, approvals, or artifacts. Use `project_state.workflow_type` to select an adapter. When it is missing, the orchestrator defaults to `completetech_services`.
+
+To check a state file before a gated step, run this from the repository root, with your state file saved as `project_state.yaml` there:
+
+```bash
+python3 scripts/validate_state.py project_state.yaml --action external_send
+```
+
+To run the package tests and the package check:
+
+```bash
+python -m unittest discover -s tests -p 'test_package_*.py' -v
+python scripts/validate_package.py
+```
 
 ## Example
 
-![Engagement Orchestration Overview preview](assets/examples/example.png)
-
-Full-document **branded PDF** rendered from the generated artifact: [example.pdf](assets/examples/example.pdf). Markdown source: [example.md](assets/examples/example.md).
+Full-document **branded PDF** rendered from the generated artifact: [example.pdf](assets/examples/example.pdf). [PNG preview](assets/examples/example.png) and Markdown source: [example.md](assets/examples/example.md).
 
 **Orchestration overview: one engagement routed across the full skill library**
 
