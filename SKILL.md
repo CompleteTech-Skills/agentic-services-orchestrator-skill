@@ -57,7 +57,7 @@ Core primitives: `workflow_type` (adapter key, e.g. `completetech_services`, `hi
 3. **Check artifact versions:** Before creating a new artifact, decide whether to revise, supersede, fork, archive, or reference an existing one. Do not create duplicate parallel artifacts without a recorded fork reason.
 4. **Run approval/risk triage:** Route ordinary commercial, legal, billing, external-send, public-proof, and client-authority gates to the owning approver or specialist. Invoke security review only for security-sensitive triggers.
 5. **Preserve facts and unknowns:** Use `TBD` for missing facts, owners, pricing, outcomes, dates, or approvals instead of inventing values. Carry forward facts, assumptions, conflicts, blockers, approvals, `approval_history`, `decision_log`, `events`, and `source_artifacts`.
-6. **Validate before gated action:** Append an `events` entry for material state changes and run `scripts/validate_state.py` (see State Validation). Stop at the gate before public use, legal commitment, invoice issuance, production launch, external communication, packaging/sending, or proof publication.
+6. **Validate before final output, terminal state, or external action:** Append an `events` entry for material state changes and run `scripts/validate_state.py` (see State Validation). Stop at the gate before public use, legal commitment, invoice issuance, production launch, external communication, packaging/sending, or proof publication.
 7. **Hand off cleanly:** Return a compact `project_state` package (template in `references/project-state-handoff.md`) with workflow type, artifact paths, version relationships, decisions, unresolved questions, blockers, approvals, latest events, next owner, next decision needed, and next recommended skill. Update shared `project_state` after each specialist returns output.
 
 For worked scenarios (lead-to-proposal, kickoff, launch readiness, post-launch support, proof, certificates, scope change, reopened approvals, and non-services adapters) and exception playbooks, load `references/workflow-examples.md`.
@@ -78,7 +78,7 @@ For worked scenarios (lead-to-proposal, kickoff, launch readiness, post-launch s
 
 ## Evidence, State Validation, and Stop Conditions
 
-Before any adapter-gated stage transition (`requires_gates`) or gated action (contract send, delivery start, invoice issuance or payment request, external send, proof publication, production launch, external tool action, delegated authority), write the current `project_state` to a file and run:
+Before final output, terminal state, or external action, and before any adapter-gated stage transition (`requires_gates`) or gated action (contract send, delivery start, invoice issuance or payment request, external send, proof publication, production launch, external tool action, delegated authority), write the current `project_state` to a file and run:
 
 ```bash
 python3 scripts/validate_state.py project_state.yaml --action external_send

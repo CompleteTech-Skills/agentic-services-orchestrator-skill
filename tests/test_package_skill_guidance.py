@@ -119,6 +119,14 @@ class SkillGuidanceTests(unittest.TestCase):
             with self.subTest(token=token):
                 self.assertIn(token, skill_text)
 
+    def test_state_validation_covers_final_output_terminal_state_and_external_action(self):
+        skill_text = SKILL_PATH.read_text(encoding="utf-8")
+        routing_step = next(line for line in skill_text.splitlines() if line.startswith("6. **Validate"))
+        validation_section = skill_text.split("## Evidence, State Validation, and Stop Conditions", 1)[1]
+        for text in (routing_step, validation_section):
+            with self.subTest(location="routing step" if text == routing_step else "validation section"):
+                self.assertIn("final output, terminal state, or external action", text)
+
     def test_activation_key_agreement_without_yaml(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         skill_name = manifest["skill_name"]
