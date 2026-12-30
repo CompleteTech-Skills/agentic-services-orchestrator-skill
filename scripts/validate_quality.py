@@ -23,6 +23,7 @@ except ImportError:  # pragma: no cover - reported clearly at runtime
 
 ROOT = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", ".venv", "venv", "env", "ENV", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+CANONICAL_HOMEPAGE = "https://github.com/CompleteTech-Skills/agentic-services-orchestrator-skill"
 URL_SAFE_RE = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 SEMVER_RE = re.compile(r"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$")
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".docx", ".ttf", ".otf", ".woff", ".woff2"}
@@ -257,8 +258,8 @@ def validate_clawhub_bundle() -> None:
     if openclaw.get("skillKey") != name:
         raise RuntimeError("metadata.openclaw.skillKey must match name")
     homepage = openclaw.get("homepage")
-    if not homepage or not str(homepage).startswith("https://github.com/CompleteTech-LLC/"):
-        raise RuntimeError("metadata.openclaw.homepage must point to the CompleteTech GitHub repo")
+    if not isinstance(homepage, str) or homepage != CANONICAL_HOMEPAGE:
+        raise RuntimeError(f"metadata.openclaw.homepage must be {CANONICAL_HOMEPAGE}")
     requires = openclaw.get("requires") or {}
     bins = requires.get("bins") or []
     if list(ROOT.glob("*.py")) or list((ROOT / "scripts").glob("*.py")):
